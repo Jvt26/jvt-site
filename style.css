@@ -52,7 +52,7 @@ body {
   background: transparent;
   cursor: grab;
   touch-action: pan-y;
-  transform-origin: 50% 120%;
+  transform-origin: 50% 50%;
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
 
