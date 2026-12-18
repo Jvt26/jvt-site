@@ -62,6 +62,17 @@ function setupDeck(el) {
     let startX = 0, startY = 0, dx = 0, dy = 0;
     card.style.touchAction = 'none'; // op de telefoon: slepen in alle richtingen
 
+    let zoom = 1, zoomStart = 0, zoomRaf = 0;
+    const applyTransform = () => {
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(${zoom})`; // geen kanteling: foto blijft recht
+    };
+    // Zolang je vasthoudt wordt de foto steeds groter, zonder bovengrens
+    const growLoop = () => {
+      zoom = Math.exp(((performance.now() - zoomStart) / 1000) * 0.8);
+      applyTransform();
+      zoomRaf = requestAnimationFrame(growLoop);
+    };
+
     card.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       active = true;
@@ -71,20 +82,24 @@ function setupDeck(el) {
       dy = 0;
       card.setPointerCapture(e.pointerId);
       card.classList.add('dragging');
-      card.style.transform = 'scale(1.12)'; // vastgepakt: iets groter
+      zoom = 1;
+      zoomStart = performance.now();
+      cancelAnimationFrame(zoomRaf);
+      growLoop();
     });
 
     card.addEventListener('pointermove', (e) => {
       if (!active) return;
       dx = e.clientX - startX;
       dy = e.clientY - startY;
-      card.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`; // geen kanteling: foto blijft recht
+      applyTransform();
     });
 
     // Loslaten: de kaart gaat altijd weg, in de richting waarin je hem sleepte
     const end = () => {
       if (!active) return;
       active = false;
+      cancelAnimationFrame(zoomRaf);
       card.classList.remove('dragging');
       const len = Math.hypot(dx, dy);
       if (len < 10) {
