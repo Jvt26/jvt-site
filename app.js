@@ -9,8 +9,10 @@ function setupDeck(el) {
   const name = el.dataset.name || 'Stapel';
 
   // Lijst met foto-adressen, bijvoorbeeld images/stapels/liggend/01.jpg
+  const isVideo = el.dataset.type === 'video';
+  const ext = isVideo ? 'mp4' : 'jpg';
   let order = Array.from({ length: count }, (_, i) =>
-    `${folder}/${String(i + 1).padStart(2, '0')}.jpg`
+    `${folder}/${String(i + 1).padStart(2, '0')}.${ext}`
   );
 
   el.setAttribute('tabindex', '0');
@@ -29,12 +31,26 @@ function setupDeck(el) {
         card.style.transform = `translateY(${depth * 10}px) scale(${1 - depth * 0.04})`;
         card.style.transition = 'none';
       }
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = name;
-      img.draggable = false;
-      img.loading = depth === 0 ? 'eager' : 'lazy';
-      card.appendChild(img);
+      if (isVideo) {
+        // Filmpje: start gedempt en speelt af zolang het bovenop ligt
+        const v = document.createElement('video');
+        v.src = url;
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.preload = depth === 0 ? 'auto' : 'metadata';
+        v.controls = false;
+        v.setAttribute('aria-label', name);
+        card.appendChild(v);
+        if (depth === 0) v.play().catch(() => {});
+      } else {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = name;
+        img.draggable = false;
+        img.loading = depth === 0 ? 'eager' : 'lazy';
+        card.appendChild(img);
+      }
       el.appendChild(card);
       if (depth === 0) attachDrag(card);
     });
@@ -71,7 +87,16 @@ function setupDeck(el) {
       card.classList.remove('dragging');
       const len = Math.hypot(dx, dy);
       if (len < 10) {
-        throwTo(1, 0); // bijna niet bewogen: naar rechts
+        const v = card.querySelector('video');
+        if (v) {
+          // Tik op een filmpje: eerst geluid aan, daarna afspelen / pauzeren
+          if (v.muted) { v.muted = false; v.play().catch(() => {}); }
+          else if (v.paused) { v.play().catch(() => {}); }
+          else { v.pause(); }
+          card.style.transform = '';
+        } else {
+          throwTo(1, 0); // bijna niet bewogen: naar rechts
+        }
       } else {
         throwTo(dx / len, dy / len);
       }
