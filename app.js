@@ -57,15 +57,16 @@ function setupDeck(el) {
   // De bovenste kaart verplaatsen met muis of vinger
   function attachDrag(card) {
     let active = false;
-    let startX = 0, startY = 0, startT = 0, dx = 0;
+    let startX = 0, startY = 0, dx = 0, dy = 0;
+    card.style.touchAction = 'none'; // op de telefoon: slepen in alle richtingen
 
     card.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       active = true;
       startX = e.clientX;
       startY = e.clientY;
-      startT = performance.now();
       dx = 0;
+      dy = 0;
       card.setPointerCapture(e.pointerId);
       card.classList.add('dragging');
     });
@@ -73,39 +74,43 @@ function setupDeck(el) {
     card.addEventListener('pointermove', (e) => {
       if (!active) return;
       dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      card.style.transform = `translate(${dx}px, ${dy * 0.3}px) rotate(${dx / 18}deg)`;
+      dy = e.clientY - startY;
+      card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
     });
 
+    // Loslaten: de kaart gaat altijd weg, in de richting waarin je hem sleepte
     const end = () => {
       if (!active) return;
       active = false;
       card.classList.remove('dragging');
-      const dt = Math.max(1, performance.now() - startT);
-      const speed = dx / dt; // pixels per milliseconde
-      const far = Math.abs(dx) > el.clientWidth * 0.25;
-      const fast = Math.abs(speed) > 0.6 && Math.abs(dx) > 30;
-      if (far || fast) {
-        throwTop(dx >= 0 ? 1 : -1);
+      const len = Math.hypot(dx, dy);
+      if (len < 10) {
+        throwTo(1, 0); // bijna niet bewogen: naar rechts
       } else {
-        card.style.transform = ''; // terug naar het midden
+        throwTo(dx / len, dy / len);
       }
     };
     card.addEventListener('pointerup', end);
     card.addEventListener('pointercancel', end);
   }
 
-  // De bovenste kaart van de stapel af gooien (dir 1 = rechts, -1 = links)
-  function throwTop(dir) {
+  // De bovenste kaart van de stapel af gooien in richting (vx, vy)
+  function throwTo(vx, vy) {
     const card = el.querySelector('.card:last-child');
     if (!card || card.classList.contains('gone')) return;
+    const far = Math.max(window.innerWidth, window.innerHeight) * 1.5;
     card.classList.add('gone');
     card.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-    card.style.transform = `translate(${dir * window.innerWidth}px, -40px) rotate(${dir * 25}deg)`;
+    card.style.transform = `translate(${vx * far}px, ${vy * far}px) rotate(${vx * 25}deg)`;
     setTimeout(() => {
       order.push(order.shift()); // kaart gaat onderaan terug
       render();
     }, 320);
+  }
+
+  // Knop en pijltjestoetsen: naar rechts / links
+  function throwTop(dir) {
+    throwTo(dir, 0);
   }
 
   // Toetsenbord: pijltjestoetsen als de stapel is geselecteerd
