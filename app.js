@@ -71,13 +71,14 @@ function setupDeck(el) {
       dy = 0;
       card.setPointerCapture(e.pointerId);
       card.classList.add('dragging');
+      card.style.transform = 'scale(1.12)'; // vastgepakt: iets groter
     });
 
     card.addEventListener('pointermove', (e) => {
       if (!active) return;
       dx = e.clientX - startX;
       dy = e.clientY - startY;
-      card.style.transform = `translate(${dx}px, ${dy}px)`; // geen kanteling: foto blijft recht
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(1.12)`; // geen kanteling: foto blijft recht
     });
 
     // Loslaten: de kaart gaat altijd weg, in de richting waarin je hem sleepte
