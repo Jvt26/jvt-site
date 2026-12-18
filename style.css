@@ -53,8 +53,8 @@ main {
   right: 0;
   bottom: 0;
   z-index: 100;
-  background: #000000;
-  color: #ffffff;
+  background: transparent; /* geen zwarte balk: alleen de tekst */
+  color: #000000;
   font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
   font-weight: 500;
   font-size: 0.8rem;
