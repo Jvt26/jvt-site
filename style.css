@@ -55,8 +55,10 @@ main {
   z-index: 100;
   background: #000000;
   color: #ffffff;
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
+  font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
   padding: 0.9rem 1rem;
   text-align: center;
 }
