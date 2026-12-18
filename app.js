@@ -19,7 +19,7 @@ function setupDeck(el) {
   el.setAttribute('aria-label', `${name}: veeg om door de foto's te bladeren`);
 
   // Teken de bovenste 3 kaarten; de bovenste kaart is de laatste in de DOM
-  function render() {
+  function render(animateIn = false) {
     el.innerHTML = '';
     const top = order.slice(0, 3);
     top.slice().reverse().forEach((url, i, arr) => {
@@ -53,6 +53,13 @@ function setupDeck(el) {
       }
       el.appendChild(card);
       if (depth === 0) attachDrag(card);
+      // De volgende foto schuift vanuit de stapel naar voren, zonder te springen
+      if (depth === 0 && animateIn) {
+        card.style.transform = 'translateY(10px) scale(0.96)';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          card.style.transform = '';
+        }));
+      }
     });
   }
 
@@ -131,7 +138,7 @@ function setupDeck(el) {
     card.style.transform = `translate(${vx * far}px, ${vy * far}px)`; // geen kanteling: foto blijft recht
     setTimeout(() => {
       order.push(order.shift()); // kaart gaat onderaan terug
-      render();
+      render(true);
     }, 320);
   }
 
