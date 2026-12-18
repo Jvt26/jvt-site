@@ -2,6 +2,7 @@
 
 body {
   margin: 0;
+  overflow-x: hidden; /* kaarten die wegvliegen geen zijwaartse scrollbalk geven */
   font-family: Arial, sans-serif;
   background: #ffffff;
   color: #111111;
