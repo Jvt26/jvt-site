@@ -75,7 +75,7 @@ function setupDeck(el) {
       if (!active) return;
       dx = e.clientX - startX;
       dy = e.clientY - startY;
-      card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+      card.style.transform = `translate(${dx}px, ${dy}px)`; // geen kanteling: foto blijft recht
     });
 
     // Loslaten: de kaart gaat altijd weg, in de richting waarin je hem sleepte
@@ -101,7 +101,7 @@ function setupDeck(el) {
     const far = Math.max(window.innerWidth, window.innerHeight) * 1.5;
     card.classList.add('gone');
     card.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
-    card.style.transform = `translate(${vx * far}px, ${vy * far}px) rotate(${vx * 25}deg)`;
+    card.style.transform = `translate(${vx * far}px, ${vy * far}px)`; // geen kanteling: foto blijft recht
     setTimeout(() => {
       order.push(order.shift()); // kaart gaat onderaan terug
       render();
