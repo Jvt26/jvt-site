@@ -16,19 +16,6 @@ function setupDeck(el) {
   el.setAttribute('tabindex', '0');
   el.setAttribute('aria-label', `${name}: veeg om door de foto's te bladeren`);
 
-  // Teller en knop onder de stapel
-  const info = document.createElement('div');
-  info.className = 'deck-info';
-  info.innerHTML = '<span class="counter"></span><br><button type="button">Volgende foto →</button>';
-  el.after(info);
-  const counter = info.querySelector('.counter');
-  info.querySelector('button').addEventListener('click', () => throwTop(1));
-
-  function updateCounter() {
-    const m = order[0].match(/(\d+)\.jpg$/);
-    counter.textContent = `${m ? Number(m[1]) : 1} / ${count}`;
-  }
-
   // Teken de bovenste 3 kaarten; de bovenste kaart is de laatste in de DOM
   function render() {
     el.innerHTML = '';
@@ -51,7 +38,6 @@ function setupDeck(el) {
       el.appendChild(card);
       if (depth === 0) attachDrag(card);
     });
-    updateCounter();
   }
 
   // De bovenste kaart verplaatsen met muis of vinger
