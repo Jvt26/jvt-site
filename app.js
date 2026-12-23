@@ -73,9 +73,10 @@ function setupDeck(el) {
     const applyTransform = () => {
       card.style.transform = `translate(${dx}px, ${dy}px) scale(${zoom})`; // geen kanteling: foto blijft recht
     };
-    // Zolang je vasthoudt wordt de foto steeds groter, zonder bovengrens
+    // Zolang je vasthoudt wordt de foto groter, tot maximaal 2,5 keer
+    const MAX_ZOOM = 2.5;
     const growLoop = () => {
-      zoom = Math.exp(((performance.now() - zoomStart) / 1000) * 0.8);
+      zoom = Math.min(MAX_ZOOM, Math.exp(((performance.now() - zoomStart) / 1000) * 0.8));
       applyTransform();
       zoomRaf = requestAnimationFrame(growLoop);
     };
